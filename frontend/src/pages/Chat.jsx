@@ -150,6 +150,7 @@ export default function Chat({ assistant }) {
     const t = text.trim()
     if (!t || busy) return
     setInput('')
+    setUp((u) => (u && (u.phase === 'ready' || u.phase === 'failed') ? null : u)) // upload chip has done its job
     run(t)
   }
   const regenerate = () => {
