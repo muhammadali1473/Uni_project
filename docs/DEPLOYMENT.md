@@ -24,6 +24,6 @@ For object storage in production, replace the `upload_dir` writes in `api/routes
 ## Checklist
 
 - [ ] `/api/health` shows `grok_configured: true`
-- [ ] Streamlit app's `INTELLIRAG_API` points at the backend URL
+- [ ] Backend `CORS_ORIGINS` and `XAI_API_KEY` are set
 - [ ] Persistent disk attached, `DATA_DIR=/var/data`
 - [ ] Upload a document → status becomes `processed`
