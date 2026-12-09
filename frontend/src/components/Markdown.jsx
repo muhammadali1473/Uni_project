@@ -29,9 +29,16 @@ function CodeBlock({ children }) {
   )
 }
 
+/** Models often put <br> inside table cells; react-markdown shows it as text, so turn it into real line breaks. */
+const withBreaks = (kids) => (Array.isArray(kids) ? kids : [kids]).flatMap((k, i) => (typeof k === 'string'
+  ? k.split(/<br\s*\/?>/i).flatMap((part, j) => (j ? [<br key={`${i}-${j}`} />, part] : [part]))
+  : [k]))
+
 /** Markdown renderer. [n] markers become citation chips; onCite(n) is called when one is clicked. */
 export default function Markdown({ children, onCite, streaming }) {
-  const text = String(children || '').replace(/\[(\d{1,2})\](?!\()/g, '[$1](cite:$1)')
+  const text = String(children || '')
+    .replace(/【(\d{1,2})[^】]*】/g, '[$1]') // 【1】 / 【1†L1-L2】 -> [1]
+    .replace(/\[(\d{1,2})\](?!\()/g, '[$1](cite:$1)')
   return (
     <div className={`prose-md ${streaming ? 'cursor-blink' : ''}`}>
       <ReactMarkdown
@@ -39,6 +46,8 @@ export default function Markdown({ children, onCite, streaming }) {
         urlTransform={(u) => u}
         components={{
           pre: CodeBlock,
+          td: ({ children: c }) => <td>{withBreaks(c)}</td>,
+          th: ({ children: c }) => <th>{withBreaks(c)}</th>,
           a: ({ href, children: c }) => (href?.startsWith('cite:')
             ? <button className="cite" onClick={() => onCite?.(Number(href.slice(5)))}>{href.slice(5)}</button>
             : <a href={href} target="_blank" rel="noreferrer">{c}</a>),

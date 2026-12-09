@@ -85,4 +85,4 @@ if _DIST.is_dir():
         file = (_DIST / path).resolve()
         if path and file.is_file() and _DIST in file.parents:
             return FileResponse(file)
-        return FileResponse(_DIST / "index.html")
+        return FileResponse(_DIST / "index.html", headers={"Cache-Control": "no-cache"})

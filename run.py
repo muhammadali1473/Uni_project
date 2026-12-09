@@ -95,7 +95,7 @@ def run_classic():
     ensure_python(STUDENT / "requirements.txt", "import streamlit, numpy, pandas, matplotlib")
     print("Student Early-Warning app: http://localhost:8502   (Ctrl+C to stop)")
     try:
-        subprocess.call([str(PY), "-m", "streamlit", "run", "app.py", "--server.port", "8502"], cwd=STUDENT)
+        subprocess.call([str(PY), "-m", "streamlit", "run", "app.py", "--server.port", "8502", "--server.headless", "true"], cwd=STUDENT)
     except KeyboardInterrupt:
         pass
 
