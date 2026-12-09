@@ -138,3 +138,7 @@ input[type='checkbox'], input[type='range'] { accent-color: #84cc16; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* Grid/flex children must be allowed to shrink, otherwise long text pushes pages wider than a phone screen. */
+:where(main .grid, main .flex) > * { min-width: 0; }
+main { overflow-x: hidden; }
