@@ -57,7 +57,21 @@ function Message({ m, last, onRegenerate, onCite, busy }) {
       {!user && <div className="mt-1 shrink-0"><LogoMark size={26} /></div>}
       <div className={cx('max-w-[88%] min-w-0', user && 'lime-fill rounded-2xl rounded-tr-sm px-4 py-2.5 font-medium text-[#142003]')}
         style={user ? { boxShadow: '0 8px 22px -12px rgba(101,163,13,.6)' } : undefined}>
-        {user ? <p className="whitespace-pre-wrap text-[15px]">{m.content}</p> : (
+        {user ? (
+          <>
+            {m.files?.length > 0 && (
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {m.files.map((f) => (
+                  <a key={f.id} href={api.fileUrl(f.id)} target="_blank" rel="noreferrer" title="Open file"
+                    className="flex max-w-full items-center gap-1.5 rounded-lg bg-white/60 px-2.5 py-1.5 text-xs font-medium hover:bg-white/80">
+                    <FileText size={14} strokeWidth={1.7} className="shrink-0" /><span className="truncate">{f.filename}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+            <p className="whitespace-pre-wrap text-[15px]">{m.content}</p>
+          </>
+        ) : (
           <>
             {m.notes?.map((n, i) => <div key={i} className="mb-2"><Note tone="warn">{n}</Note></div>)}
             {m.content ? <Markdown streaming={m.streaming} onCite={onCite}>{m.content}</Markdown>
@@ -120,12 +134,12 @@ export default function Chat({ assistant }) {
 
   const lastSources = [...messages].reverse().find((m) => m.role === 'assistant' && m.sources?.length)?.sources || []
 
-  const run = useCallback(async (text, regenerate = false) => {
+  const run = useCallback(async (text, regenerate = false, files = []) => {
     setBusy(true); setError(null)
     const ctrl = new AbortController()
     abortRef.current = ctrl
     setMessages((prev) => {
-      const base = regenerate && prev.at(-1)?.role === 'assistant' ? prev.slice(0, -1) : [...prev, { role: 'user', content: text }]
+      const base = regenerate && prev.at(-1)?.role === 'assistant' ? prev.slice(0, -1) : [...prev, { role: 'user', content: text, files }]
       return [...base, { role: 'assistant', content: '', streaming: true, sources: [] }]
     })
     const patchLast = (fn) => setMessages((prev) => prev.map((m, i) => (i === prev.length - 1 ? fn(m) : m)))
@@ -150,8 +164,10 @@ export default function Chat({ assistant }) {
     const t = text.trim()
     if (!t || busy) return
     setInput('')
-    setUp((u) => (u && (u.phase === 'ready' || u.phase === 'failed') ? null : u)) // upload chip has done its job
-    run(t)
+    // attached files move from the composer into the message, shown above the question
+    const files = up?.phase === 'ready' ? (up.files || []).map((f) => ({ id: f.id, filename: f.filename })) : []
+    setUp((u) => (u && (u.phase === 'ready' || u.phase === 'failed') ? null : u))
+    run(t, false, files)
   }
   const regenerate = () => {
     const lastUser = [...messages].reverse().find((m) => m.role === 'user')
@@ -170,14 +186,14 @@ export default function Chat({ assistant }) {
         setUp({ name, pct: 100, phase: 'failed', msg: r.rejected[0]?.reason || 'Not accepted' })
         return
       }
-      setUp({ name, pct: 100, phase: 'processing' })
+      setUp({ name, pct: 100, phase: 'processing', files: r.accepted })
       let state = 'processing'
       for (let i = 0; i < 80 && state === 'processing'; i += 1) {
         await new Promise((res) => setTimeout(res, 1500))
         const ds = await Promise.all(r.accepted.map((d) => api.document(d.id).catch(() => null)))
         if (ds.every((d) => d && ['processed', 'failed'].includes(d.status))) state = ds.some((d) => d.status === 'failed') ? 'failed' : 'ready'
       }
-      setUp({ name, pct: 100, phase: state === 'ready' ? 'ready' : 'failed', msg: state === 'ready' ? '' : 'Could not read this file' })
+      setUp({ name, pct: 100, phase: state === 'ready' ? 'ready' : 'failed', msg: state === 'ready' ? '' : 'Could not read this file', files: r.accepted })
     } catch (e) {
       setUp({ name, pct: 0, phase: 'failed', msg: errMsg(e) })
     }
