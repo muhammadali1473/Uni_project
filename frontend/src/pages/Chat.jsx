@@ -161,7 +161,7 @@ export default function Chat({ assistant }) {
       const r = await api.uploadDocuments(list, 'Uncategorized', (pct) => setUp((u) => u && { ...u, pct }))
       if (!r.accepted.length) {
         setUp({ name, pct: 100, phase: 'failed', msg: r.rejected[0]?.reason || 'Not accepted' })
-        return setTimeout(() => setUp(null), 5000)
+        return
       }
       setUp({ name, pct: 100, phase: 'processing' })
       let state = 'processing'
@@ -171,10 +171,8 @@ export default function Chat({ assistant }) {
         if (ds.every((d) => d && ['processed', 'failed'].includes(d.status))) state = ds.some((d) => d.status === 'failed') ? 'failed' : 'ready'
       }
       setUp({ name, pct: 100, phase: state === 'ready' ? 'ready' : 'failed', msg: state === 'ready' ? '' : 'Could not read this file' })
-      setTimeout(() => setUp(null), state === 'ready' ? 3000 : 5000)
     } catch (e) {
       setUp({ name, pct: 0, phase: 'failed', msg: errMsg(e) })
-      setTimeout(() => setUp(null), 6000)
     }
   }
 
@@ -252,9 +250,12 @@ export default function Chat({ assistant }) {
                     <span className="muted text-xs">
                       {up.phase === 'uploading' && `Uploading ${up.pct}%`}
                       {up.phase === 'processing' && 'Processing'}
-                      {up.phase === 'ready' && 'Uploaded'}
+                      {up.phase === 'ready' && 'Ready - saved in Documents, ask away'}
                       {up.phase === 'failed' && (up.msg || 'Failed')}
                     </span>
+                    {(up.phase === 'ready' || up.phase === 'failed') && (
+                      <button className="muted rounded px-1.5 text-base leading-none hover:text-current" title="Dismiss" onClick={() => setUp(null)}>&times;</button>
+                    )}
                   </div>
                   {(up.phase === 'uploading' || up.phase === 'processing') && (
                     <div className="mt-2 h-[3px] w-full overflow-hidden rounded-full" style={{ background: 'var(--line)' }}>
