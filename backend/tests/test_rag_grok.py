@@ -177,3 +177,25 @@ async def test_grok_live(monkeypatch):
 
     monkeypatch.setattr(get_settings(), "xai_api_key", __import__("os").environ["LIVE_XAI_API_KEY"])
     assert (await grok_service.complete([{"role": "user", "content": "Reply with the word OK."}], max_tokens=20)).strip()
+
+
+@pytest.mark.asyncio
+async def test_grok_rate_limit_retries_once_then_succeeds(monkeypatch, grok_env):
+    calls = {"n": 0}
+
+    def handler(req):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(429, json={"error": "slow down"}, headers={"retry-after": "0"})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    _patch_transport(monkeypatch, handler)
+    assert await grok_service.complete([{"role": "user", "content": "x"}]) == "ok"
+    assert calls["n"] == 2
+
+
+@pytest.mark.asyncio
+async def test_grok_rate_limit_gives_clear_message(monkeypatch, grok_env):
+    _patch_transport(monkeypatch, lambda req: httpx.Response(429, json={"error": "limit"}, headers={"retry-after": "300"}))
+    with pytest.raises(grok_service.GrokError, match="rate-limited"):
+        await grok_service.complete([{"role": "user", "content": "x"}])
