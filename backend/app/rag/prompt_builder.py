@@ -34,7 +34,8 @@ def build_messages(question: str, sources: list[dict], mode: str, history: list[
     ctx = []
     for s in sources:
         body = s["snippet_full"] if "snippet_full" in s else s["snippet"]
-        ctx.append(f"[{s['index']}] ({label(s)})\n{body}")
+        hint = f" - retrieved for: {s['for_question']}" if s.get("for_question") else ""
+        ctx.append(f"[{s['index']}] ({label(s)}{hint})\n{body}")
     context_block = "\n\n".join(ctx) if ctx else "(no sources were retrieved)"
     system = [BASE_RULES, MODE_RULES.get(mode, MODE_RULES["document"])]
     if style in STYLE_PRESETS:

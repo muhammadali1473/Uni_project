@@ -6,7 +6,7 @@ def build_sources(hits: list[dict]) -> list[dict]:
         "index": i, "type": "document", "chunk_id": h["chunk_id"], "document_id": h["document_id"],
         "filename": h["filename"], "page": h["page"], "heading": h.get("heading"),
         "score": h.get("rerank_score", h["score"]), "similarity": h["score"],
-        "snippet": h["text"][:400], "snippet_full": h["text"],
+        "snippet": h["text"][:400], "snippet_full": h["text"], "for_question": h.get("for_question"),
     } for i, h in enumerate(hits, start=1)]
 
 

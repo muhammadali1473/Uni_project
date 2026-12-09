@@ -111,3 +111,13 @@ def test_pandas_dataframes_from_db_and_export(client):
     db.delete(d)
     db.commit()
     db.close()
+
+
+def test_split_questions_handles_numbered_and_inline_questions():
+    from app.services.retrieval_service import split_questions
+
+    numbered = "1. What is the vision?\n2. Who runs finance?\n3. What are the departments?"
+    assert split_questions(numbered) == ["What is the vision?", "Who runs finance?", "What are the departments?"]
+    assert len(split_questions("What is the mission? And what are the core values?")) == 2
+    assert split_questions("Tell me about the company.") == []
+    assert split_questions("What is the vision?") == []
