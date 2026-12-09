@@ -38,7 +38,7 @@ export const api = {
   patchDocument: (id, body) => http.patch(`/documents/${id}`, body).then((r) => r.data),
   deleteDocument: (id) => http.delete(`/documents/${id}`).then((r) => r.data),
   reprocess: (id) => post(`/documents/${id}/reprocess`),
-  fileUrl: (id) => apiUrl(`/documents/${id}/file`),
+  fileUrl: (id, download = false) => apiUrl(`/documents/${id}/file${download ? '?download=1' : ''}`),
   summarize: (body) => post('/documents/summarize', body),
   compare: (body) => post('/documents/compare', body),
   generateQuestions: (body) => post('/documents/generate-questions', body),

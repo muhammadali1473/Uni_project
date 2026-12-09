@@ -143,11 +143,13 @@ def get_document(doc_id: str, db: Session = Depends(get_db)):
 
 
 @router.get("/{doc_id}/file")
-def get_file(doc_id: str, db: Session = Depends(get_db)):
+def get_file(doc_id: str, download: bool = Query(False), db: Session = Depends(get_db)):
+    """Opens in the browser tab by default (PDFs, images, text); ?download=1 forces a download."""
     d = db.get(Document, doc_id)
     if not d or not d.file_path.exists():
         raise HTTPException(404, "File not found")
-    return FileResponse(d.file_path, filename=d.filename)
+    return FileResponse(d.file_path, filename=d.filename,
+                        content_disposition_type="attachment" if download else "inline")
 
 
 @router.patch("/{doc_id}")

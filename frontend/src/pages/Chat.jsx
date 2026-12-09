@@ -24,6 +24,7 @@ const SUGGESTIONS = [
 ]
 
 function SourceCard({ s, active }) {
+  const [open, setOpen] = useState(false)
   return (
     <motion.div layout initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, delay: Math.min(s.index, 6) * 0.05, ease: EASE }}
       id={`src-${s.index}`} className={cx('rounded-xl border p-3.5 text-sm transition', active && 'shadow-glow')}
@@ -34,12 +35,17 @@ function SourceCard({ s, active }) {
           <a href={s.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-1 font-medium text-brand-500 hover:underline">
             <span className="truncate">{s.title || s.url}</span><ExternalLink size={12} className="shrink-0" /></a>
         ) : (
-          <span className="min-w-0 flex-1 truncate font-medium">{s.filename}{s.page ? ` · p.${s.page}` : ''}</span>
+          <a href={`${api.fileUrl(s.document_id)}${s.page ? `#page=${s.page}` : ''}`} target="_blank" rel="noreferrer" title="Open the original file"
+            className="flex min-w-0 flex-1 items-center gap-1 font-medium text-brand-500 hover:underline">
+            <span className="truncate">{s.filename}{s.page ? ` · p.${s.page}` : ''}</span><ExternalLink size={12} className="shrink-0" /></a>
         )}
         {s.type === 'document' && <Badge className="shrink-0">{(s.similarity * 100).toFixed(0)}%</Badge>}
         {s.type === 'web' && <Badge className="shrink-0">Web</Badge>}
       </div>
-      <p className="muted line-clamp-4 text-xs leading-5">{s.snippet}</p>
+      <p className={cx('muted text-xs leading-5', !open && 'line-clamp-4')}>{s.snippet}</p>
+      {s.snippet?.length > 180 && (
+        <button className="mt-1.5 text-xs font-medium text-brand-500 hover:underline" onClick={() => setOpen((o) => !o)}>{open ? 'Show less' : 'Show more'}</button>
+      )}
     </motion.div>
   )
 }

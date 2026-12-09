@@ -54,7 +54,7 @@ function DocDetail({ id, onClose, onChanged, categories }) {
           {d.metadata?.warnings?.length > 0 && <Note tone="warn">{d.metadata.warnings.join(' ')}</Note>}
 
           <div className="flex flex-wrap gap-2">
-            <a className="btn-ghost" href={api.fileUrl(d.id)}><Download size={15} strokeWidth={1.6} />Download</a>
+            <a className="btn-ghost" href={api.fileUrl(d.id, true)}><Download size={15} strokeWidth={1.6} />Download</a>
             <Button icon={RefreshCw} loading={busy === 're'} onClick={reprocess}>Reprocess</Button>
           </div>
 
