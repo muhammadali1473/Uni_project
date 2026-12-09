@@ -1,59 +1,49 @@
-# Student Early-Warning & Intervention Engine
-Semester project #1 (AI-Based Student Performance Predictor), extended into a full decision-support system.
+# IntelliRAG – AI-Powered Research & Document Intelligence
 
-## Problem statement
-Teachers usually learn that a student is struggling only after final results. This project predicts a
-student's performance band (Poor / Average / Good) early, explains the prediction, forecasts the next
-term, and recommends the smallest changes that would lift the student to the next band.
+Upload many documents and ask questions with cited answers (RAG + an LLM). The app has four screens: **Dashboard, Chat,
+My Documents (upload) and History**. The ML, deep-learning and data-science modules (classifier, K-Means, similarity,
+embeddings, NumPy/Pandas, charts) live in the backend and are exposed through the REST API (`/docs`) and covered by tests.
+Python/FastAPI back end, React front end (served together on one port).
 
-## Objectives
-1. Classify students from previous marks, attendance, assignment score and weekly study hours.
-2. Compare three AI approaches: rule-based expert system, KNN (written from scratch), and an ensemble.
-3. Forecast the next-term score from term history.
-4. Explain each prediction and suggest interventions.
-5. Find the cheapest "path to the next level" (what-if optimizer).
-
-## What makes it different from a basic predictor
-| Feature | Where |
-|---|---|
-| KNN implemented in pure NumPy (distance-weighted voting) | `models.py` |
-| Ensemble blending rule-based + KNN probabilities | `models.py` |
-| Trend forecasting (least-squares) per student | `models.py` |
-| Explainability: gap vs. high performers in SDs | `advisor.py` |
-| Path-to-next-level search over feature changes | `advisor.py` |
-| At-risk watchlist (risk probability + falling trend) | `app.py` |
-| 5-fold cross-validation, confusion matrices, per-class recall | `evaluation.py` |
-
-## Requirement checklist
-| Component | Implementation |
-|---|---|
-| Python | functions, loops, conditions, CSV upload/file handling |
-| OOP | `MinMaxScaler`, `RuleBasedClassifier`, `KNNClassifier`, `EnsembleClassifier`, `TrendForecaster` |
-| NumPy | distances, argsort voting, polyfit, simulation |
-| Pandas | dataset generation, group statistics, ranking, filtering |
-| Matplotlib | 5 charts (`charts.py`): distribution, scatter, trend+forecast, confusion matrices, model comparison |
-| AI | rule-based system, KNN classifier, ensemble, forecaster |
-| Interface | Streamlit (`app.py`) with 4 tabs |
-| Evaluation | `tests/test_project.py` (7 tests), accuracy, k-fold CV |
-
-## Methodology
-Synthetic cohort (seeded, reproducible) with four terms of history. The label comes from a hidden
-weighted score plus noise, so models must recover the pattern. Data is split 75/25; models are fit on
-train and scored on test.
-
-## Run
 ```
-pip install numpy pandas matplotlib streamlit
-python -m unittest discover tests
-streamlit run app.py
+Uni-project/
+├── run.py / run.bat    one-command launcher
+├── backend/            FastAPI app (routes, services, rag, machine_learning, deep_learning, data_science, database)
+├── frontend/           React + Vite + Tailwind UI
+├── student_engine/     original Student Early-Warning project (Streamlit)
+├── docs/               report, architecture, ML/DL explanation, RAG workflow, viva prep, deployment
+└── render.yaml         Render blueprint (backend + Postgres + disk)
 ```
 
-## Results (seed 42, 300 students, test split)
-Rule-based ~85%, KNN ~81%, Ensemble ~84%. The rule baseline scores high because the data was generated
-from a similar formula; KNN needs no knowledge of that formula. Re-run the app's Model lab tab for exact numbers.
+## Run (from this folder, nothing else needed)
+```powershell
+python run.py            # app + API on http://localhost:8000
+python run.py --dev      # React hot-reload on http://localhost:5173
+python run.py --classic  # student_engine app
+python run.py --test     # all tests
+```
+First run sets up the venv, installs packages, builds React and creates `backend/.env` (add `XAI_API_KEY`).
 
-## Limitations
-- Data is synthetic; real results would need real records and fairness review.
-- Predictions are decision support, not a replacement for teacher judgement.
-- Path-to-next-level assumes features can change independently, which is not always true.
-- KNN is O(n) per prediction and does not scale to very large cohorts.
+## Features
+Multi-file upload (PDF, PPT/PPTX, DOC/DOCX, TXT, CSV, XLSX, MD, images) · OCR · sentence-aware chunking ·
+MiniLM embeddings (PyTorch) · FAISS · reranking · streamed cited answers · document / web / combined modes ·
+summaries, comparisons, MCQs, flashcards · TF-IDF + LogReg/NaiveBayes classifier on **your** labels ·
+K-Means topic clusters · similarity · evaluation (accuracy/P/R/F1/confusion matrix) · NumPy lab · Pandas dataset
+explorer + exports · Matplotlib/Seaborn charts · transformer introspection.
+
+## Honesty notes
+* The transformer is **pretrained and used for inference only**.
+* The classifier trains **only on labels you provide**; with too little data it refuses and reports no metrics.
+* Web research is only claimed when Tavily is configured **and** a search actually ran.
+
+## Docs
+`docs/PROJECT_REPORT.md` · `SYSTEM_ARCHITECTURE.md` · `ML_DL_EXPLANATION.md` · `RAG_WORKFLOW.md` · `VIVA_PREPARATION.md` · `DEPLOYMENT.md`
+
+## Tests
+`python run.py --test`
+
+**Last recorded run (2026-12-06, Windows, Python 3.12):** 54 passed, 2 skipped, 0 failed in 89 s.
+Skipped: the OCR test (Tesseract not installed on that machine) and the live Grok test (runs only if `LIVE_XAI_API_KEY` is set).
+The Grok client tests use a mocked HTTP transport, so they verify request/stream handling, not xAI itself.
+On that machine FAISS's native library was blocked by an OS policy, so the exact NumPy fallback index was used
+(same exact cosine search); `/api/health` reports which backend is active.
