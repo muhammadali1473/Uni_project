@@ -22,7 +22,10 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    from app.services.embedding_service import get_embedding_service
     from app.services.vector_store import sync_index_with_db
+
+    get_embedding_service()  # load the model at startup so the first upload isn't slow
 
     logger.info("Vector index sync: %s", sync_index_with_db())
     yield

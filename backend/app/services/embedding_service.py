@@ -18,7 +18,10 @@ class EmbeddingService:
         self.model_name = model_name
         t0 = time.perf_counter()
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.model = SentenceTransformer(model_name, device=self.device)
+        try:  # use the cached copy first: no network calls, so a flaky connection can't stall uploads
+            self.model = SentenceTransformer(model_name, device=self.device, local_files_only=True)
+        except Exception:  # first run: not cached yet, download it
+            self.model = SentenceTransformer(model_name, device=self.device)
         self.model.eval()
         self.load_seconds = round(time.perf_counter() - t0, 2)
         self.dimension = int(self.model.get_sentence_embedding_dimension())
