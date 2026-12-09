@@ -16,6 +16,7 @@ const MODES = [
   { id: 'web', label: 'Web', icon: Globe },
   { id: 'combined', label: 'Both', icon: Layers },
 ]
+const MAX_MESSAGE = 8000 // matches the backend's ChatRequest limit
 const SUGGESTIONS = [
   'Summarise my documents',
   'Compare the main topics',
@@ -163,6 +164,10 @@ export default function Chat({ assistant }) {
   const send = (text = input) => {
     const t = text.trim()
     if (!t || busy) return
+    if (t.length > MAX_MESSAGE) {
+      setError(`That message is ${t.length.toLocaleString()} characters; the limit is ${MAX_MESSAGE.toLocaleString()}. To ask about a long text, save it as a .txt file and attach it with the paperclip, then ask your question.`)
+      return
+    }
     setInput('')
     // attached files move from the composer into the message, shown above the question
     const files = up?.phase === 'ready' ? (up.files || []).map((f) => ({ id: f.id, filename: f.filename })) : []
