@@ -1,10 +1,12 @@
 """SQLAlchemy models. Embeddings are stored as float32 bytes so the FAISS index can always be rebuilt."""
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.config import get_settings
 from app.database.connection import Base
 
 
@@ -21,6 +23,12 @@ class Document(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
     filename: Mapped[str] = mapped_column(String(255))
     stored_path: Mapped[str] = mapped_column(String(500))
+
+    @property
+    def file_path(self) -> Path:
+        """Stored file, tolerant of the project folder having moved since upload."""
+        p = Path(self.stored_path)
+        return p if p.exists() else get_settings().upload_dir / p.name
     file_type: Mapped[str] = mapped_column(String(16))
     size_bytes: Mapped[int] = mapped_column(Integer, default=0)
     category: Mapped[str] = mapped_column(String(64), default="Uncategorized")

@@ -145,9 +145,9 @@ def get_document(doc_id: str, db: Session = Depends(get_db)):
 @router.get("/{doc_id}/file")
 def get_file(doc_id: str, db: Session = Depends(get_db)):
     d = db.get(Document, doc_id)
-    if not d or not Path(d.stored_path).exists():
+    if not d or not d.file_path.exists():
         raise HTTPException(404, "File not found")
-    return FileResponse(d.stored_path, filename=d.filename)
+    return FileResponse(d.file_path, filename=d.filename)
 
 
 @router.patch("/{doc_id}")
@@ -188,7 +188,7 @@ def delete_document(doc_id: str, db: Session = Depends(get_db)):
         raise HTTPException(404, "Document not found")
     removed = _purge_vectors(db, d)
     db.query(ClassificationResult).filter(ClassificationResult.document_id == doc_id).delete()
-    path = Path(d.stored_path)
+    path = d.file_path
     db.delete(d)  # cascades to chunks
     db.commit()
     try:

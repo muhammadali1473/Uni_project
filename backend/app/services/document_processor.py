@@ -115,7 +115,7 @@ def process_document(doc_id: str) -> None:
         doc.status, doc.progress = "processing", 5
         db.commit()
 
-        extracted = extract(Path(doc.stored_path))
+        extracted = extract(doc.file_path)
         full_text = extracted.full_text
         if not full_text.strip():
             msg = "No text could be extracted."
